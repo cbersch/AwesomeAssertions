@@ -74,6 +74,26 @@ public class CoreAssertionSpecs
     }
 
     [Fact]
+    public void Failing_assertion_uses_a_globally_registered_formatter()
+    {
+        var formatter = new SubjectFormatter("global");
+        Formatter.AddFormatter(formatter);
+
+        try
+        {
+            var exception = Record.Exception(() => new Subject("actual").Should().Be(new Subject("expected")));
+
+            Assert.NotNull(exception);
+            Assert.Contains("formatted:global:actual", exception.Message);
+            Assert.Contains("formatted:global:expected", exception.Message);
+        }
+        finally
+        {
+            Formatter.RemoveFormatter(formatter);
+        }
+    }
+
+    [Fact]
     public void Expected_exception_can_be_asserted_and_retrieved()
     {
         Action action = () => throw new InvalidOperationException("expected");
