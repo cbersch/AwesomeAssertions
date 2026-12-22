@@ -57,8 +57,8 @@ At source commit `fda2ed84`, the strict native runner passed 24/24 on .NET 10 an
 | --- | --- | --- | --- |
 | .NET 10 | `linux-x64` | Passed 24/24 at source commit `fda2ed84` | Supported, excluded, and trimmed probes passed at source commit `fda2ed84` |
 | .NET 11 | `linux-x64` | Passed 24/24 at source commit `fda2ed84` | Supported, excluded, and trimmed probes passed at source commit `fda2ed84` |
-| .NET 10 | `win-x64` | Current-head CI result pending; earlier source commit `9cd84454` passed 24/24 | Unverified |
-| .NET 11 | `win-x64` | Current-head CI result pending; earlier source commit `9cd84454` passed 24/24 | Unverified |
+| .NET 10 | `win-x64` | Passed 24/24 in Windows CI at source commit `fda2ed84` | Unverified |
+| .NET 11 | `win-x64` | Passed 24/24 in Windows CI at source commit `fda2ed84` | Unverified |
 | .NET 10/11 | macOS runtime identifiers | Unverified | Unverified |
 | .NET 8 | Any runtime identifier | Unverified; not a target of the AOT regression project | Unverified |
 | .NET Framework 4.7.2; .NET Standard 2.0/2.1 | Any runtime identifier | Not directly executable AOT targets; consumer compatibility is unverified | Unverified |
@@ -68,7 +68,7 @@ The package-consumer probe runs only on Linux. Strict Native AOT runs on operati
 
 | Test framework or adapter project | AOT evidence |
 | --- | --- |
-| xUnit v3 AOT MTP v2 runner (`AwesomeAssertions.Aot.Specs`) | Used by the strict regression project on .NET 10/11; current-head Linux tests passed at `fda2ed84`. Windows current-head CI is pending. This validates the listed regression tests, not all framework integration behavior. |
+| xUnit v3 AOT MTP v2 runner (`AwesomeAssertions.Aot.Specs`) | Used by the strict regression project on .NET 10/11; Linux and Windows strict runs passed 24/24 at source commit `fda2ed84`. This validates the listed regression tests, not all framework integration behavior. |
 | xUnit v3 MTP (`XUnit3.Specs`) and xUnit v3 core (`XUnit3Core.Specs`) | Native AOT unverified |
 | xUnit v2 VSTest (`XUnit2.Specs`) | Native AOT unverified |
 | NUnit 3 VSTest (`NUnit3.Specs`), NUnit 5 VSTest (`NUnit4.Specs`), and NUnit 5 MTP (`NUnit4.Mtp.Specs`) | Native AOT unverified |
