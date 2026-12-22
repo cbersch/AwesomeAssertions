@@ -11,6 +11,33 @@ sidebar:
 
 The repository includes a strict Native AOT regression project for .NET 10 and .NET 11. It validates a focused set of primitive and collection assertions, assertion scopes, assertion failures, exception assertions, and explicitly registered formatters. These tests are evidence for those paths, not a guarantee that every Awesome Assertions API or overload is Native AOT compatible.
 
+## Fast inner loop
+
+For a focused managed regression check on .NET 11, restore once, then run the relevant xUnit classes. For caller-identification, scopes, exception failures, and formatter-cycle changes:
+
+```sh
+dotnet restore Tests/AwesomeAssertions.Specs/AwesomeAssertions.Specs.csproj -p:TargetFramework=net11.0
+dotnet run --project Tests/AwesomeAssertions.Specs/AwesomeAssertions.Specs.csproj --framework net11.0 --no-build -- \
+  -noLogo \
+  -class AwesomeAssertions.Specs.Execution.CallerIdentificationSpecs \
+  -class AwesomeAssertions.Specs.Execution.AssertionScopeSpecs \
+  -class AwesomeAssertions.Specs.Exceptions.FunctionExceptionAssertionSpecs \
+  -class AwesomeAssertions.Specs.Exceptions.AsyncFunctionExceptionAssertionSpecs \
+  -class AwesomeAssertions.Specs.Formatting.FormatterCycleSpecs
+```
+
+Pair the managed check with a strict Native AOT publish and execution on Linux:
+
+```sh
+dotnet publish Tests/AwesomeAssertions.Aot.Specs/AwesomeAssertions.Aot.Specs.csproj \
+  -f net11.0 -r linux-x64 -c Release \
+  -p:IlcTreatWarningsAsErrors=true
+Tests/AwesomeAssertions.Aot.Specs/bin/Release/net11.0/linux-x64/publish/AwesomeAssertions.Aot.Specs \
+  --no-ansi --progress off
+```
+
+At PR head `368f05c7`, the managed filter ran 210 tests with zero failures; the strict native runner passed 22/22. This targeted path is for iteration only and does not replace the full managed/native framework and platform matrix required for release.
+
 | Consumer target | Native AOT regression project | Current claim |
 | --- | --- | --- |
 | .NET 10 | Included; publish uses `IlcTreatWarningsAsErrors=true` | Focused paths covered by the AOT specs |
