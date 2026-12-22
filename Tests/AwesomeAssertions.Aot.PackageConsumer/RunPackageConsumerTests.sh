@@ -40,11 +40,21 @@ for framework in net10.0 net11.0; do
     echo "Excluded APIs unexpectedly passed a strict AOT publish for $framework." >&2
     exit 1
   fi
-  if ! grep -q 'IL2104' "$strict_log"; then
-    cat "$strict_log" >&2
-    echo "Expected the excluded-path strict publish to report IL2104 for $framework." >&2
-    exit 1
-  fi
+  for diagnostic in IL2026 IL3050 IL2104; do
+    if ! grep -q "$diagnostic" "$strict_log"; then
+      cat "$strict_log" >&2
+      echo "Expected the excluded-path strict publish to report $diagnostic for $framework." >&2
+      exit 1
+    fi
+  done
+  for diagnostic in IL2026 IL3050; do
+    callsite_warnings=$(grep -E -c "ExcludedConsumer\\.cs.*$diagnostic|$diagnostic.*ExcludedConsumer\\.cs" "$strict_log" || true)
+    if [[ "$callsite_warnings" -lt 20 ]]; then
+      cat "$strict_log" >&2
+      echo "Expected call-site $diagnostic diagnostics for all excluded APIs on $framework; found $callsite_warnings." >&2
+      exit 1
+    fi
+  done
   cat "$strict_log"
 
   excluded_publish="$temporary_root/excluded-$framework"
