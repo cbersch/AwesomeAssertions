@@ -5,6 +5,9 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+#if NET6_0_OR_GREATER
+using System.Runtime.CompilerServices;
+#endif
 using AwesomeAssertions.Common;
 using AwesomeAssertions.Execution;
 
@@ -23,6 +26,14 @@ internal sealed class EventMonitor<T> : IMonitor<T>
     {
         Guard.ThrowIfArgumentIsNull(eventSource, nameof(eventSource), "Cannot monitor the events of a <null> object.");
         Guard.ThrowIfArgumentIsNull(options, nameof(options), "Event monitor needs configuration.");
+
+#if NET6_0_OR_GREATER
+        if (!RuntimeFeature.IsDynamicCodeSupported)
+        {
+            throw new PlatformNotSupportedException(
+                "Event monitoring is not supported when dynamic code is unavailable.");
+        }
+#endif
 
         this.options = options;
 
