@@ -194,6 +194,8 @@ public class GenericDictionaryAssertions<TCollection, TKey, TValue, TAssertions>
     /// <param name="becauseArgs">
     /// Zero or more objects to format using the placeholders in <paramref name="because"/>.
     /// </param>
+    [RequiresDynamicCode("Structural equivalency is not supported when dynamic code is unavailable.")]
+    [RequiresUnreferencedCode("Structural equivalency reflects over application types and is not safe with trimming.")]
     [return: NotNull]
     public AndConstraint<TAssertions> BeEquivalentTo<TExpectation>(TExpectation expectation,
         [StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs)
@@ -227,6 +229,8 @@ public class GenericDictionaryAssertions<TCollection, TKey, TValue, TAssertions>
     /// Zero or more objects to format using the placeholders in <paramref name="because"/>.
     /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="config"/> is <see langword="null"/>.</exception>
+    [RequiresDynamicCode("Structural equivalency is not supported when dynamic code is unavailable.")]
+    [RequiresUnreferencedCode("Structural equivalency reflects over application types and is not safe with trimming.")]
     [return: NotNull]
     public AndConstraint<TAssertions> BeEquivalentTo<TExpectation>(TExpectation expectation,
         Func<EquivalencyOptions<TExpectation>, EquivalencyOptions<TExpectation>> config,

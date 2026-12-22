@@ -951,6 +951,8 @@ public static class AssertionExtensions
     /// </summary>
     /// <param name="eventSource">The object for which to monitor the events.</param>
     /// <exception cref="ArgumentNullException"><paramref name="eventSource"/> is <see langword="null"/>.</exception>
+    [RequiresDynamicCode("Event monitoring uses dynamic code and is not supported when dynamic code is unavailable.")]
+    [RequiresUnreferencedCode("Event monitoring reflects over event types and is not safe with trimming.")]
     [return: NotNull]
     public static IMonitor<T> Monitor<T>(this T eventSource)
     {
@@ -965,6 +967,8 @@ public static class AssertionExtensions
     /// Options to configure the EventMonitor.
     /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="eventSource"/> is <see langword="null"/>.</exception>
+    [RequiresDynamicCode("Event monitoring uses dynamic code and is not supported when dynamic code is unavailable.")]
+    [RequiresUnreferencedCode("Event monitoring reflects over event types and is not safe with trimming.")]
     [return: NotNull]
     public static IMonitor<T> Monitor<T>(this T eventSource, Action<EventMonitorOptions> configureOptions)
     {
