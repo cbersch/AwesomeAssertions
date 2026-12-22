@@ -5,7 +5,9 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 project_root="$repo_root/Tests/AwesomeAssertions.Aot.PackageConsumer"
 temporary_root="$(mktemp -d)"
 feed="$temporary_root/feed"
+artifacts_dir="${AOT_PROBE_ARTIFACTS_DIR:-$temporary_root}"
 mkdir -p "$feed"
+mkdir -p "$artifacts_dir"
 trap 'rm -rf "$temporary_root"' EXIT
 
 dotnet pack "$repo_root/Src/AwesomeAssertions/AwesomeAssertions.csproj" \
@@ -15,6 +17,12 @@ dotnet restore "$project_root/SupportedConsumer.csproj" \
   --source "$feed" --source https://api.nuget.org/v3/index.json -v minimal
 dotnet restore "$project_root/ExcludedConsumer.csproj" \
   --source "$feed" --source https://api.nuget.org/v3/index.json -v minimal
+dotnet restore "$project_root/Trimmed/TrimmedConsumer.csproj" \
+  --source "$feed" --source https://api.nuget.org/v3/index.json -v minimal
+
+if [[ -n "${AOT_PROBE_ARTIFACTS_DIR:-}" ]]; then
+  echo "Diagnostic logs will be retained in: $artifacts_dir"
+fi
 
 for framework in net10.0 net11.0; do
   supported_publish="$temporary_root/supported-$framework"
@@ -44,4 +52,22 @@ for framework in net10.0 net11.0; do
     -f "$framework" -r linux-x64 -c Release \
     -o "$excluded_publish" -v minimal
   "$excluded_publish/ExcludedConsumer"
+
+  trim_log="$artifacts_dir/trimmed-$framework.log"
+  trim_publish="$temporary_root/trimmed-$framework"
+  if ! dotnet publish "$project_root/Trimmed/TrimmedConsumer.csproj" \
+    -f "$framework" -r linux-x64 -c Release --self-contained true \
+    -p:TrimMode=link -p:TrimmerSingleWarn=false \
+    -o "$trim_publish" -v minimal >"$trim_log" 2>&1; then
+    cat "$trim_log" >&2
+    exit 1
+  fi
+  cat "$trim_log"
+  for diagnostic in IL2026 IL2070; do
+    if ! grep -q "$diagnostic" "$trim_log"; then
+      echo "Expected trimmed publish to report $diagnostic for $framework." >&2
+      exit 1
+    fi
+  done
+  "$trim_publish/TrimmedConsumer"
 done

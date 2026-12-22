@@ -9,7 +9,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Remove="ExcludedConsumer.cs" />
+    <Compile Remove="ExcludedConsumer.cs;Trimmed/**/*.cs" />
     <PackageReference Include="AwesomeAssertions" Version="4.2.0-aotprobe" />
   </ItemGroup>
 </Project>
