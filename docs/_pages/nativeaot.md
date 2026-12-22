@@ -42,8 +42,8 @@ At commit `368f05c7`, the managed filter ran 210 tests with zero failures; the s
 
 | Area | Evidence | Boundary |
 | --- | --- | --- |
-| Primitive, string, and boolean assertions | Passing and failing assertions in the strict regression specs | Representative cases only; not every assertion or overload |
-| Collections and assertion scopes | Basic collection pass/failure, scope aggregation, nested formatter inheritance and isolation | Representative cases only |
+| Primitive, string, numeric, nullable-boolean, and dictionary assertions | Primitive pass/failure paths; passing string, numeric, nullable-boolean, and dictionary paths | Representative cases only; not every assertion or overload |
+| Collections and assertion scopes | Basic collection/dictionary assertions, scope aggregation, nested formatter inheritance and isolation | Representative cases only |
 | Exceptions | Synchronous and asynchronous expected/missing-exception paths | Other exception APIs are not implied |
 | Formatting | Explicit scope/global formatters and a `ToString()` fallback | Automatic `[ValueFormatter]` discovery and predicate formatting are not included |
 | Test framework | Explicit `ITestFramework` registration, reset, and re-registration; the AOT test runner uses xUnit v3 | Does not validate automatic discovery or each test-framework adapter |
@@ -52,10 +52,10 @@ At commit `368f05c7`, the managed filter ran 210 tests with zero failures; the s
 
 | Consumer target | Strict AOT regression specs | Packaged consumer probe |
 | --- | --- | --- |
-| .NET 10 `linux-x64` | 22/22 passed locally at commit `368f05c7` | Strict supported-path publish/run and excluded-path diagnostics/fail-fast passed at commit `d329779e` |
-| .NET 11 `linux-x64` | 22/22 passed locally at commit `368f05c7` | Strict supported-path publish/run and excluded-path diagnostics/fail-fast passed at commit `d329779e` |
-| .NET 10/11 `win-x64` | CI passed both target frameworks at commit `368f05c7` | Not run |
-| .NET 10/11 macOS | Not run for Native AOT; the macOS job at commit `368f05c7` was cancelled | Not run |
+| .NET 10 `linux-x64` | Strict suite passed 24/24 locally at commit `7e0bcd2a` | Strict supported-path publish/run and excluded-path diagnostics/fail-fast passed at commit `d329779e` |
+| .NET 11 `linux-x64` | Strict suite passed 24/24 locally at commit `7e0bcd2a` | Strict supported-path publish/run and excluded-path diagnostics/fail-fast passed at commit `d329779e` |
+| .NET 10/11 `win-x64` | CI passed both target frameworks at commit `dc2d6407` | Not run |
+| .NET 10/11 macOS | Native AOT not run; managed unit tests passed at commit `dc2d6407` | Not run |
 | .NET 8 | Not included in the regression project's target frameworks | Not run |
 
 The regression project is run on Windows `win-x64` in CI and has been run locally on Linux `linux-x64`. The package-consumer probe is Linux-only. Managed tests on other operating systems and other assertion families do not establish Native AOT compatibility for those combinations. The evidence above is a focused matrix, not a guarantee for all APIs, frameworks, operating systems, or runtime identifiers.
