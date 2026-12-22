@@ -63,14 +63,14 @@ public class CoreAssertionSpecs
         var exception = Record.Exception(() =>
         {
             using var scope = new AssertionScope();
-            scope.FormattingOptions.AddFormatter(new SubjectFormatter());
+            scope.FormattingOptions.AddFormatter(new SubjectFormatter("explicit"));
 
             new Subject("actual").Should().Be(new Subject("expected"));
         });
 
         var assertionException = Assert.IsType<AssertionFailedException>(exception);
-        Assert.Contains("formatted:actual", assertionException.Message);
-        Assert.Contains("formatted:expected", assertionException.Message);
+        Assert.Contains("formatted:explicit:actual", assertionException.Message);
+        Assert.Contains("formatted:explicit:expected", assertionException.Message);
     }
 
     [Fact]
@@ -142,12 +142,81 @@ public class CoreAssertionSpecs
         Assert.Contains("to be 3", assertionException.Message);
     }
 
+    [Fact]
+    public void Explicit_test_framework_can_be_reset_and_registered_again()
+    {
+        var framework = new RecordingTestFramework();
+
+        try
+        {
+            AssertionEngine.TestFramework = framework;
+            var firstException = Record.Exception(() => 1.Should().Be(2));
+
+            Assert.IsType<FrameworkFailureException>(firstException);
+            Assert.Contains("to be 2", framework.Message);
+
+            AssertionEngine.ResetToDefaults();
+            var resetException = Record.Exception(() => 1.Should().Be(2));
+
+            Assert.NotNull(resetException);
+            Assert.NotEqual(typeof(FrameworkFailureException), resetException.GetType());
+
+            AssertionEngine.TestFramework = framework;
+            var registeredAgainException = Record.Exception(() => 1.Should().Be(2));
+
+            Assert.IsType<FrameworkFailureException>(registeredAgainException);
+            Assert.Contains("to be 2", framework.Message);
+        }
+        finally
+        {
+            AssertionEngine.ResetToDefaults();
+        }
+    }
+
+    [Fact]
+    public void Nested_scopes_inherit_formatters_without_leaking_inner_formatters()
+    {
+        string[] innerFailures = [];
+        var outerException = Record.Exception(() =>
+        {
+            using var outerScope = new AssertionScope();
+            outerScope.FormattingOptions.AddFormatter(new SubjectFormatter("outer"));
+
+            using (var innerScope = new AssertionScope())
+            {
+                innerScope.FormattingOptions.AddFormatter(new SubjectFormatter("inner"));
+
+                new Subject("actual").Should().Be(new Subject("expected"));
+                innerFailures = innerScope.Discard();
+            }
+
+            new Subject("actual").Should().Be(new Subject("expected"));
+        });
+
+        Assert.Contains("formatted:inner:actual", innerFailures[0]);
+        Assert.Contains("formatted:outer:actual", Assert.IsType<AssertionFailedException>(outerException).Message);
+
+        var outsideScopeException = Record.Exception(() => new Subject("actual").Should().Be(new Subject("expected")));
+        Assert.DoesNotContain("formatted:", outsideScopeException.Message);
+    }
+
+    [Fact]
+    public async Task Missing_expected_async_exception_is_reported()
+    {
+        Func<Task> action = () => Task.CompletedTask;
+
+        var exception = await Record.ExceptionAsync(() => action.Should().ThrowAsync<InvalidOperationException>());
+
+        Assert.IsType<AssertionFailedException>(exception);
+        Assert.Contains("no exception was thrown", exception.Message);
+    }
+
     private sealed class Subject(string value)
     {
         public string Value { get; } = value;
     }
 
-    private sealed class SubjectFormatter : IValueFormatter
+    private sealed class SubjectFormatter(string prefix) : IValueFormatter
     {
         public bool CanHandle(object value) => value is Subject;
 
@@ -158,7 +227,22 @@ public class CoreAssertionSpecs
             FormatChild formatChild)
         {
             var subject = (Subject)value;
-            formattedGraph.AddFragment($"formatted:{subject.Value}");
+            formattedGraph.AddFragment($"formatted:{prefix}:{subject.Value}");
         }
     }
+
+    private sealed class RecordingTestFramework : ITestFramework
+    {
+        public string Message { get; private set; }
+
+        public bool IsAvailable => true;
+
+        public void Throw(string message)
+        {
+            Message = message;
+            throw new FrameworkFailureException(message);
+        }
+    }
+
+    private sealed class FrameworkFailureException(string message) : Exception(message);
 }
