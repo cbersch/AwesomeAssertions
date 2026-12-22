@@ -32,7 +32,7 @@ for framework in net10.0 net11.0; do
     -o "$supported_publish" -v minimal
   "$supported_publish/SupportedConsumer"
 
-  strict_log="$temporary_root/excluded-strict-$framework.log"
+  strict_log="$artifacts_dir/excluded-strict-$framework.log"
   if dotnet publish "$project_root/ExcludedConsumer.csproj" \
     -f "$framework" -r linux-x64 -c Release \
     -p:IlcTreatWarningsAsErrors=true \

@@ -70,7 +70,7 @@ The same packaged consumer published and ran its tested primitive, collection, f
 
 The package-consumer probe is reproducible from the repository root with `bash Tests/AwesomeAssertions.Aot.PackageConsumer/RunPackageConsumerTests.sh`. Its supported consumer passed strict publish/run on .NET 10 and .NET 11; its excluded consumer reported IL2104, failed the strict publish as expected, and then confirmed both equivalency and event calls fail fast in a non-strict native run. The fixture uses the locally packed NuGet package rather than a project reference.
 
-The same script also publishes and runs a trimmed-JIT `PackageReference` consumer on .NET 10 and .NET 11 with `TrimMode=link`. Both publishes report IL2026 and IL2070 from reflection-based Awesome Assertions and dependency code; IL2072 and IL2075 were also observed. The script checks that IL2026 and IL2070 remain visible and can retain complete publish logs when `AOT_PROBE_ARTIFACTS_DIR` is set. The fact that this focused executable runs does not establish trimmed-JIT support. Do not suppress these diagnostics as a substitute for establishing trim safety.
+The same script also publishes and runs a trimmed-JIT `PackageReference` consumer on .NET 10 and .NET 11 with `TrimMode=link`. Both publishes report IL2026 and IL2070 from reflection-based Awesome Assertions and dependency code; IL2072 and IL2075 were also observed. The script checks that IL2026 and IL2070 remain visible and can retain the excluded strict-AOT and trimmed-JIT publish logs when `AOT_PROBE_ARTIFACTS_DIR` is set. The fact that this focused executable runs does not establish trimmed-JIT support. Do not suppress these diagnostics as a substitute for establishing trim safety.
 
 ## Publishing an application
 
