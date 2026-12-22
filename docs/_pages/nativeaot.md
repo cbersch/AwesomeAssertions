@@ -61,6 +61,7 @@ At source commit `763c3227`, the strict native runner passed 24/24 on .NET 10 an
 | .NET 11 | `win-x64` | Current-head CI result pending; earlier source commit `9cd84454` passed 24/24 | Unverified |
 | .NET 10/11 | macOS runtime identifiers | Unverified | Unverified |
 | .NET 8 | Any runtime identifier | Unverified; not a target of the AOT regression project | Unverified |
+| .NET Framework 4.7.2; .NET Standard 2.0/2.1 | Any runtime identifier | Not directly executable AOT targets; consumer compatibility is unverified | Unverified |
 | Other .NET versions or runtime identifiers | Any | Unverified | Unverified |
 
 The package-consumer probe runs only on Linux. Strict Native AOT runs on operating systems other than the listed Linux and Windows targets, all macOS targets, and every other runtime identifier are unverified. Managed tests on another operating system or target framework are not evidence of Native AOT compatibility.
@@ -83,11 +84,9 @@ All public structural-equivalency entry points and both event-monitoring `Monito
 
 The same packaged consumer published and ran its tested primitive, collection, failure, global equivalency configuration, and explicitly registered formatter paths on .NET 10 and .NET 11 with both `IlcTreatWarningsAsErrors=true` and `TreatWarningsAsErrors=true`. This is focused evidence for those paths on `linux-x64`, not a guarantee for other APIs or platforms.
 
-The package-consumer probe is reproducible from the repository root with `bash Tests/AwesomeAssertions.Aot.PackageConsumer/RunPackageConsumerTests.sh`. Its supported consumer passed strict publish/run on .NET 10 and .NET 11; its excluded consumer reported IL2104, failed the strict publish as expected, and then confirmed both equivalency and event calls fail fast in a non-strict native run. The fixture uses the locally packed NuGet package rather than a project reference.
+The package-consumer probe is reproducible from the repository root with `bash Tests/AwesomeAssertions.Aot.PackageConsumer/RunPackageConsumerTests.sh`. Its supported consumer passed strict publish/run on .NET 10 and .NET 11; its excluded consumer reported the expected call-site warnings and IL2104, failed strict publish, and confirmed all 20 excluded API calls fail fast in non-strict native runs. The fixture uses the locally packed NuGet package rather than a project reference.
 
 The same script also publishes and runs a trimmed-JIT `PackageReference` consumer on .NET 10 and .NET 11 with `TrimMode=link`. Both publishes report IL2026 and IL2070 from reflection-based Awesome Assertions and dependency code; IL2072 and IL2075 were also observed. The script checks that IL2026 and IL2070 remain visible and can retain the excluded strict-AOT and trimmed-JIT publish logs when `AOT_PROBE_ARTIFACTS_DIR` is set. The fact that this focused executable runs does not establish trimmed-JIT support. Do not suppress these diagnostics as a substitute for establishing trim safety.
-
-At PR head `9cd84454`, the hosted Windows build and CodeQL checks passed, and the Ubuntu unit-test job passed. The macOS unit-test job was cancelled. Coveralls uploaded successfully but its status reported 97.781% coverage, down 0.1%, so the repository status remains failing pending investigation; this is not evidence that the AOT tests failed.
 
 ## Publishing an application
 
