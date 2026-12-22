@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.ExceptionServices;
 using AwesomeAssertions.Execution;
 using AwesomeAssertions.Formatting;
 
@@ -14,7 +15,11 @@ public class AndWhichConstraint<TParent, TSubject> : AndConstraint<TParent>
 {
     private readonly AssertionChain assertionChain;
     private readonly string pathPostfix;
-    private readonly Lazy<TSubject> getSubject;
+    private readonly object subjectLock = new();
+    private TSubject subject;
+    private Func<TSubject> getSubject;
+    private ExceptionDispatchInfo subjectException;
+    private bool subjectResolved;
 
     /// <summary>
     /// Creates an object that allows continuing an assertion executed through <paramref name="parent"/> and
@@ -23,7 +28,8 @@ public class AndWhichConstraint<TParent, TSubject> : AndConstraint<TParent>
     public AndWhichConstraint(TParent parent, TSubject subject)
         : base(parent)
     {
-        getSubject = new Lazy<TSubject>(() => subject);
+        this.subject = subject;
+        subjectResolved = true;
     }
 
     /// <summary>
@@ -34,7 +40,8 @@ public class AndWhichConstraint<TParent, TSubject> : AndConstraint<TParent>
     public AndWhichConstraint(TParent parent, TSubject subject, AssertionChain assertionChain, string pathPostfix = "")
         : base(parent)
     {
-        getSubject = new Lazy<TSubject>(() => subject);
+        this.subject = subject;
+        subjectResolved = true;
 
         this.assertionChain = assertionChain;
         this.pathPostfix = pathPostfix;
@@ -50,7 +57,7 @@ public class AndWhichConstraint<TParent, TSubject> : AndConstraint<TParent>
     public AndWhichConstraint(TParent parent, IEnumerable<TSubject> subjects)
         : base(parent)
     {
-        getSubject = new Lazy<TSubject>(() => Single(subjects));
+        getSubject = () => Single(subjects);
     }
 
     /// <summary>
@@ -65,7 +72,7 @@ public class AndWhichConstraint<TParent, TSubject> : AndConstraint<TParent>
     public AndWhichConstraint(TParent parent, IEnumerable<TSubject> subjects, AssertionChain assertionChain, string pathPostfix)
         : base(parent)
     {
-        getSubject = new Lazy<TSubject>(() => Single(subjects));
+        getSubject = () => Single(subjects);
 
         this.assertionChain = assertionChain;
         this.pathPostfix = pathPostfix;
@@ -109,7 +116,45 @@ public class AndWhichConstraint<TParent, TSubject> : AndConstraint<TParent>
                 assertionChain.WithCallerPostfix(pathPostfix).ReuseOnce();
             }
 
-            return getSubject.Value;
+            return ResolveSubject();
+        }
+    }
+
+    private TSubject ResolveSubject()
+    {
+        if (subjectResolved)
+        {
+            return subject;
+        }
+
+        if (subjectException is not null)
+        {
+            subjectException.Throw();
+        }
+
+        lock (subjectLock)
+        {
+            if (subjectException is not null)
+            {
+                subjectException.Throw();
+            }
+
+            if (!subjectResolved)
+            {
+                try
+                {
+                    subject = getSubject();
+                    getSubject = null;
+                    subjectResolved = true;
+                }
+                catch (Exception exception)
+                {
+                    subjectException = ExceptionDispatchInfo.Capture(exception);
+                    throw;
+                }
+            }
+
+            return subject;
         }
     }
 }

@@ -1,4 +1,7 @@
 using System;
+#if NET6_0_OR_GREATER
+using System.Runtime.CompilerServices;
+#endif
 using AwesomeAssertions.Equivalency.Tracing;
 using AwesomeAssertions.Execution;
 
@@ -13,6 +16,13 @@ internal class EquivalencyValidator : IValidateChildNodeEquivalency
 
     public void AssertEquality(Comparands comparands, EquivalencyValidationContext context)
     {
+#if NET6_0_OR_GREATER
+        if (!RuntimeFeature.IsDynamicCodeSupported)
+        {
+            throw new PlatformNotSupportedException(
+                "Structural equivalency assertions are not supported when dynamic code is unavailable.");
+        }
+#endif
         context.ResetTracing();
 
         using var scope = new AssertionScope();

@@ -19,11 +19,14 @@ internal class CyclicReferenceDetector : ICloneable2
     /// Determines whether the specified object reference is a cyclic reference to the same object earlier in the
     /// equivalency validation.
     /// </summary>
-    public bool IsCyclicReference(ObjectReference reference)
+    public bool IsCyclicReference(ObjectReference reference) =>
+        IsCyclicReference(reference, reference.CompareByMembers);
+
+    public bool IsCyclicReference(ObjectReference reference, bool compareByMembers)
     {
         bool isCyclic = false;
 
-        if (reference.CompareByMembers)
+        if (compareByMembers)
         {
             isCyclic = !observedReferences.Add(reference);
         }

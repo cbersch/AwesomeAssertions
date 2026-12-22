@@ -10,6 +10,7 @@ sidebar:
 
 ### What's new
 * Add `AsNonFormattable` extension methods to allow passing "because" arguments without formatting - [#536](https://github.com/AwesomeAssertions/AwesomeAssertions/pull/536)
+* Add a bounded Native AOT compatibility slice for .NET 10 and .NET 11, validated on `linux-x64` for the assertion paths listed in the [Native AOT support notes](/nativeaot/). Structural equivalency and event monitoring remain unsupported, emit IL2026/IL3050 warnings at consumer call sites, and fail fast when dynamic code is unavailable; automatic `[ValueFormatter]` discovery and predicate formatting are not included.
 
 ### Improvements
 * `ThrowAsync`, `ThrowExactlyAsync` and `ThrowWithinAsync` now return `ExceptionAssertionsTask<TException>`, so that `WithInnerException<TInnerException>` and `WithInnerExceptionExactly<TInnerException>` can be used with a single type parameter, just like their synchronous counterparts - [#592](https://github.com/AwesomeAssertions/AwesomeAssertions/pull/592)

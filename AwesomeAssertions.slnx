@@ -21,6 +21,9 @@
   </Folder>
   <Folder Name="/Specs/">
     <File Path="Tests/.editorconfig" />
+    <Project Path="Tests/AwesomeAssertions.Aot.Specs/AwesomeAssertions.Aot.Specs.csproj">
+      <BuildType Solution="CI|*" Project="Release" />
+    </Project>
     <Project Path="Tests/Approval.Tests/Approval.Tests.csproj">
       <BuildType Solution="CI|*" Project="Release" />
     </Project>

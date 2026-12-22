@@ -29,6 +29,8 @@ sidebar:
     children:
       - title: Getting Started
         url: /introduction
+      - title: Native AOT
+        url: /nativeaot
       - title: Detecting Test Frameworks
         url: /introduction#detecting-test-frameworks
       - title: Subject Identification

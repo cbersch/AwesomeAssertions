@@ -6,6 +6,9 @@ using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Threading;
+#if NET
+using System.Runtime.CompilerServices;
+#endif
 using AwesomeAssertions.CallerIdentification;
 using AwesomeAssertions.Common;
 
@@ -29,6 +32,12 @@ internal static class CallerIdentifier
     /// </returns>
     public static string DetermineCallerIdentity()
     {
+#if NET
+        if (!RuntimeFeature.IsDynamicCodeSupported)
+        {
+            return null;
+        }
+#endif
         string caller = null;
 
         try
@@ -125,6 +134,13 @@ internal static class CallerIdentifier
 
     internal static bool OnlyOneAssertionScopeOnCallStack()
     {
+#if NET
+        if (!RuntimeFeature.IsDynamicCodeSupported)
+        {
+            // Without method metadata, the stack cannot identify a scope to override.
+            return false;
+        }
+#endif
         var allStackFrames = GetFrames(new StackTrace());
 
         int firstNonAwesomeAssertionsStackFrameIndex = Array.FindIndex(

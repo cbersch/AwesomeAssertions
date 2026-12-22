@@ -1,6 +1,9 @@
 using System;
 using System.Linq;
 using System.Reflection;
+#if NET
+using System.Runtime.CompilerServices;
+#endif
 using AwesomeAssertions.Configuration;
 using AwesomeAssertions.Execution;
 using AwesomeAssertions.Extensibility;
@@ -86,6 +89,12 @@ public static class AssertionEngine
 
     private static void ExecuteCustomInitializers()
     {
+#if NET
+        if (!RuntimeFeature.IsDynamicCodeSupported)
+        {
+            return;
+        }
+#endif
         var currentAssembly = Assembly.GetExecutingAssembly();
         var currentAssemblyName = currentAssembly.GetName();
 
