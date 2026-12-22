@@ -134,6 +134,13 @@ internal static class CallerIdentifier
 
     internal static bool OnlyOneAssertionScopeOnCallStack()
     {
+#if NET
+        if (!RuntimeFeature.IsDynamicCodeSupported)
+        {
+            // Without method metadata, the stack cannot identify a scope to override.
+            return false;
+        }
+#endif
         var allStackFrames = GetFrames(new StackTrace());
 
         int firstNonAwesomeAssertionsStackFrameIndex = Array.FindIndex(
