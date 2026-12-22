@@ -21,6 +21,7 @@ jobs:
         dotnet-version: |
           8.0.x
           10.0.x
+          11.0.x
 
     - name: Cache .fallout/temp
       uses: actions/cache@v6
@@ -33,6 +34,9 @@ jobs:
       run: ./build.ps1
       env:
         NuGetApiKey: ${{ secrets.NUGETAPIKEY }}
+
+    - name: Run Native AOT regression specs
+      run: .\Tests\AwesomeAssertions.Aot.Specs\RunNativeAotTests.ps1
 
     - name: Check for 'lcov.info' existence
       id: check_files
