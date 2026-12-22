@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using AwesomeAssertions;
 using AwesomeAssertions.Configuration;
@@ -26,6 +27,25 @@ public class CoreAssertionSpecs
 
         values.Should().Contain(2);
         values.Should().HaveCount(3);
+    }
+
+    [Fact]
+    public void String_numeric_and_nullable_boolean_assertions_can_pass()
+    {
+        "AwesomeAssertions".Should().StartWith("Awesome").And.EndWith("Assertions");
+        42.Should().BeGreaterThan(0);
+
+        bool? enabled = true;
+        enabled.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Dictionary_assertions_can_pass()
+    {
+        var values = new Dictionary<string, int> { ["answer"] = 42 };
+
+        values.Should().ContainKey("answer").WhoseValue.Should().Be(42);
+        values.Should().ContainValue(42);
     }
 
     [Fact]
