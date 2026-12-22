@@ -8,6 +8,22 @@ namespace AwesomeAssertions.Specs;
 public class AndWhichConstraintSpecs
 {
     [Fact]
+    public void When_many_objects_are_provided_accessing_which_repeatedly_should_throw_the_same_exception()
+    {
+        // Arrange
+        var continuation = new AndWhichConstraint<StringCollectionAssertions, string>(null, ["hello", "world"]);
+
+        // Act
+        Action firstAccess = () => _ = continuation.Which;
+        Action secondAccess = () => _ = continuation.Which;
+
+        // Assert
+        var firstException = firstAccess.Should().Throw<XunitException>().Which;
+        secondAccess.Should().Throw<XunitException>()
+            .Which.Message.Should().Be(firstException.Message);
+    }
+
+    [Fact]
     public void When_many_objects_are_provided_accessing_which_should_throw_a_descriptive_exception()
     {
         // Arrange

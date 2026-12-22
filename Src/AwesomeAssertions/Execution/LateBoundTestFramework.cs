@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 #if NET
+using System.Runtime.CompilerServices;
 using System.Runtime.Loader;
 #endif
 
@@ -30,6 +31,12 @@ internal abstract class LateBoundTestFramework : ITestFramework
     {
         get
         {
+#if NET
+            if (!RuntimeFeature.IsDynamicCodeSupported)
+            {
+                return false;
+            }
+#endif
             Assembly? assembly = FindExceptionAssembly();
             Type? exceptionType = assembly?.GetType(ExceptionFullName);
 

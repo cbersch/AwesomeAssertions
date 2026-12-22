@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+#if NET6_0_OR_GREATER
+using System.Runtime.CompilerServices;
+#endif
 using AwesomeAssertions.Common;
 using AwesomeAssertions.Equivalency.Execution;
 using AwesomeAssertions.Execution;
@@ -17,49 +20,70 @@ public static class Formatter
 
     private static readonly List<IValueFormatter> CustomFormatters = [];
 
-    private static readonly List<IValueFormatter> DefaultFormatters =
-    [
-        new PassthroughValueFormatter(),
-        new XmlReaderValueFormatter(),
-        new XmlNodeFormatter(),
-        new AttributeBasedFormatter(),
-        new AggregateExceptionValueFormatter(),
-        new XDocumentValueFormatter(),
-        new XElementValueFormatter(),
-        new XAttributeValueFormatter(),
-        new PropertyInfoFormatter(),
-        new MethodInfoFormatter(),
-        new NullValueFormatter(),
-        new GuidValueFormatter(),
-        new DateTimeOffsetValueFormatter(),
+    private static readonly List<IValueFormatter> DefaultFormatters = BuildDefaultFormatters();
+
+    private static List<IValueFormatter> BuildDefaultFormatters()
+    {
+        var formatters = new List<IValueFormatter>
+        {
+            new PassthroughValueFormatter(),
+            new XmlReaderValueFormatter(),
+            new XmlNodeFormatter(),
+            new AggregateExceptionValueFormatter(),
+            new XDocumentValueFormatter(),
+            new XElementValueFormatter(),
+            new XAttributeValueFormatter(),
+            new PropertyInfoFormatter(),
+            new MethodInfoFormatter(),
+            new NullValueFormatter(),
+            new GuidValueFormatter(),
+            new DateTimeOffsetValueFormatter(),
 #if NET
-        new DateOnlyValueFormatter(),
-        new TimeOnlyValueFormatter(),
+            new DateOnlyValueFormatter(),
+            new TimeOnlyValueFormatter(),
 #endif
-        new TimeSpanValueFormatter(),
-        new Int32ValueFormatter(),
-        new Int64ValueFormatter(),
-        new DoubleValueFormatter(),
-        new SingleValueFormatter(),
-        new DecimalValueFormatter(),
-        new ByteValueFormatter(),
-        new UInt32ValueFormatter(),
-        new UInt64ValueFormatter(),
-        new Int16ValueFormatter(),
-        new UInt16ValueFormatter(),
-        new SByteValueFormatter(),
-        new StringValueFormatter(),
-        new TaskFormatter(),
-        new PredicateLambdaExpressionValueFormatter(),
-        new ExpressionValueFormatter(),
-        new ExceptionValueFormatter(),
-        new MultidimensionalArrayFormatter(),
-        new DictionaryValueFormatter(),
-        new EnumerableValueFormatter(),
-        new EnumValueFormatter(),
-        new TypeValueFormatter(),
-        new DefaultValueFormatter(),
-    ];
+            new TimeSpanValueFormatter(),
+            new Int32ValueFormatter(),
+            new Int64ValueFormatter(),
+            new DoubleValueFormatter(),
+            new SingleValueFormatter(),
+            new DecimalValueFormatter(),
+            new ByteValueFormatter(),
+            new UInt32ValueFormatter(),
+            new UInt64ValueFormatter(),
+            new Int16ValueFormatter(),
+            new UInt16ValueFormatter(),
+            new SByteValueFormatter(),
+            new StringValueFormatter(),
+            new TaskFormatter(),
+            new ExpressionValueFormatter(),
+            new ExceptionValueFormatter(),
+            new MultidimensionalArrayFormatter(),
+            new DictionaryValueFormatter(),
+            new EnumerableValueFormatter(),
+            new EnumValueFormatter(),
+            new TypeValueFormatter(),
+        };
+
+#if NET6_0_OR_GREATER
+        if (RuntimeFeature.IsDynamicCodeSupported)
+#endif
+        {
+            formatters.Insert(3, new AttributeBasedFormatter());
+            formatters.Insert(
+                formatters.FindIndex(formatter => formatter is TaskFormatter) + 1,
+                new PredicateLambdaExpressionValueFormatter());
+            formatters.Add(new DefaultValueFormatter());
+        }
+#if NET5_0_OR_GREATER
+        else
+        {
+            formatters.Add(new ToStringValueFormatter());
+        }
+#endif
+
+        return formatters;
+    }
 
     /// <summary>
     /// Is used to detect recursive calls by <see cref="IValueFormatter"/> implementations.
@@ -202,6 +226,25 @@ public static class Formatter
     /// <remarks>
     /// Is used to detect the maximum recursion depth as well as cyclic references in the graph.
     /// </remarks>
+#if NET5_0_OR_GREATER
+    private sealed class ToStringValueFormatter : IValueFormatter
+    {
+        public bool CanHandle(object value) => true;
+
+        public void Format(object value, FormattedObjectGraph formattedGraph, FormattingContext context, FormatChild formatChild)
+        {
+            if (context.UseLineBreaks)
+            {
+                formattedGraph.AddFragmentOnNewLine(value.ToString());
+            }
+            else
+            {
+                formattedGraph.AddFragment(value.ToString());
+            }
+        }
+    }
+#endif
+
     private sealed class ObjectGraph
     {
         private readonly CyclicReferenceDetector tracker;
@@ -220,6 +263,12 @@ public static class Formatter
 
             string fullPath = GetFullPath();
             var reference = new ObjectReference(value, fullPath);
+#if NET6_0_OR_GREATER
+            if (!RuntimeFeature.IsDynamicCodeSupported)
+            {
+                return !tracker.IsCyclicReference(reference, true);
+            }
+#endif
             return !tracker.IsCyclicReference(reference);
         }
 
