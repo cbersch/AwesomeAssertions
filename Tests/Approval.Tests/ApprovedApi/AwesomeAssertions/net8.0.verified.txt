@@ -69,8 +69,14 @@ namespace AwesomeAssertions
         [System.Diagnostics.Contracts.Pure]
         [return: System.Diagnostics.CodeAnalysis.NotNull]
         public static System.Func<TResult> Invoking<T, TResult>(this T subject, System.Func<T, TResult> action) { }
+        [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Event monitoring uses dynamic code and is not supported when dynamic code is unav" +
+            "ailable.")]
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Event monitoring reflects over event types and is not safe with trimming.")]
         [return: System.Diagnostics.CodeAnalysis.NotNull]
         public static AwesomeAssertions.Events.IMonitor<T> Monitor<T>(this T eventSource) { }
+        [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Event monitoring uses dynamic code and is not supported when dynamic code is unav" +
+            "ailable.")]
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Event monitoring reflects over event types and is not safe with trimming.")]
         [return: System.Diagnostics.CodeAnalysis.NotNull]
         public static AwesomeAssertions.Events.IMonitor<T> Monitor<T>(this T eventSource, System.Action<AwesomeAssertions.Events.EventMonitorOptions> configureOptions) { }
         [System.Diagnostics.Contracts.Pure]
@@ -600,8 +606,14 @@ namespace AwesomeAssertions.Collections
         public AwesomeAssertions.AndConstraint<TAssertions> AllBeAssignableTo(System.Type expectedType, [System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
         [return: System.Diagnostics.CodeAnalysis.NotNull]
         public AwesomeAssertions.AndWhichConstraint<TAssertions, System.Collections.Generic.IEnumerable<TExpectation>> AllBeAssignableTo<TExpectation>([System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
+        [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Structural equivalency is not supported when dynamic code is unavailable.")]
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Structural equivalency reflects over application types and is not safe with trimm" +
+            "ing.")]
         [return: System.Diagnostics.CodeAnalysis.NotNull]
         public AwesomeAssertions.AndConstraint<TAssertions> AllBeEquivalentTo<TExpectation>(TExpectation expectation, [System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
+        [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Structural equivalency is not supported when dynamic code is unavailable.")]
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Structural equivalency reflects over application types and is not safe with trimm" +
+            "ing.")]
         [return: System.Diagnostics.CodeAnalysis.NotNull]
         public AwesomeAssertions.AndConstraint<TAssertions> AllBeEquivalentTo<TExpectation>(TExpectation expectation, System.Func<AwesomeAssertions.Equivalency.EquivalencyOptions<TExpectation>, AwesomeAssertions.Equivalency.EquivalencyOptions<TExpectation>> config, [System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
         [return: System.Diagnostics.CodeAnalysis.NotNull]
@@ -615,8 +627,14 @@ namespace AwesomeAssertions.Collections
         protected void AssertSubjectEquality<TExpectation>(System.Collections.Generic.IEnumerable<TExpectation> expectation, System.Func<T, TExpectation, bool> equalityComparison, [System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
         [return: System.Diagnostics.CodeAnalysis.NotNull]
         public AwesomeAssertions.AndConstraint<TAssertions> BeEmpty([System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
+        [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Structural equivalency is not supported when dynamic code is unavailable.")]
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Structural equivalency reflects over application types and is not safe with trimm" +
+            "ing.")]
         [return: System.Diagnostics.CodeAnalysis.NotNull]
         public AwesomeAssertions.AndConstraint<TAssertions> BeEquivalentTo<TExpectation>(System.Collections.Generic.IEnumerable<TExpectation> expectation, [System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
+        [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Structural equivalency is not supported when dynamic code is unavailable.")]
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Structural equivalency reflects over application types and is not safe with trimm" +
+            "ing.")]
         [return: System.Diagnostics.CodeAnalysis.NotNull]
         public AwesomeAssertions.AndConstraint<TAssertions> BeEquivalentTo<TExpectation>(System.Collections.Generic.IEnumerable<TExpectation> expectation, System.Func<AwesomeAssertions.Equivalency.EquivalencyOptions<TExpectation>, AwesomeAssertions.Equivalency.EquivalencyOptions<TExpectation>> config, [System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
         [return: System.Diagnostics.CodeAnalysis.NotNull]
@@ -653,8 +671,14 @@ namespace AwesomeAssertions.Collections
         public AwesomeAssertions.AndWhichConstraint<TAssertions, System.Collections.Generic.IEnumerable<T>> Contain(System.Linq.Expressions.Expression<System.Func<T, bool>> predicate, AwesomeAssertions.OccurrenceConstraint occurrenceConstraint, [System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
         [return: System.Diagnostics.CodeAnalysis.NotNull]
         public AwesomeAssertions.AndWhichConstraint<TAssertions, System.Collections.Generic.IEnumerable<T>> Contain(T expected, AwesomeAssertions.OccurrenceConstraint occurrenceConstraint, [System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
+        [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Structural equivalency is not supported when dynamic code is unavailable.")]
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Structural equivalency reflects over application types and is not safe with trimm" +
+            "ing.")]
         [return: System.Diagnostics.CodeAnalysis.NotNull]
         public AwesomeAssertions.AndWhichConstraint<TAssertions, T> ContainEquivalentOf<TExpectation>(TExpectation expectation, [System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
+        [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Structural equivalency is not supported when dynamic code is unavailable.")]
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Structural equivalency reflects over application types and is not safe with trimm" +
+            "ing.")]
         [return: System.Diagnostics.CodeAnalysis.NotNull]
         public AwesomeAssertions.AndWhichConstraint<TAssertions, T> ContainEquivalentOf<TExpectation>(TExpectation expectation, System.Func<AwesomeAssertions.Equivalency.EquivalencyOptions<TExpectation>, AwesomeAssertions.Equivalency.EquivalencyOptions<TExpectation>> config, [System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
         [return: System.Diagnostics.CodeAnalysis.NotNull]
@@ -708,8 +732,14 @@ namespace AwesomeAssertions.Collections
         public AwesomeAssertions.AndWhichConstraint<TAssertions, System.Collections.Generic.IEnumerable<T>> IntersectWith(System.Collections.Generic.IEnumerable<T> otherCollection, [System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
         [return: System.Diagnostics.CodeAnalysis.NotNull]
         public AwesomeAssertions.AndConstraint<TAssertions> NotBeEmpty([System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
+        [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Structural equivalency is not supported when dynamic code is unavailable.")]
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Structural equivalency reflects over application types and is not safe with trimm" +
+            "ing.")]
         [return: System.Diagnostics.CodeAnalysis.NotNull]
         public AwesomeAssertions.AndConstraint<TAssertions> NotBeEquivalentTo<TExpectation>(System.Collections.Generic.IEnumerable<TExpectation> unexpected, [System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
+        [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Structural equivalency is not supported when dynamic code is unavailable.")]
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Structural equivalency reflects over application types and is not safe with trimm" +
+            "ing.")]
         [return: System.Diagnostics.CodeAnalysis.NotNull]
         public AwesomeAssertions.AndConstraint<TAssertions> NotBeEquivalentTo<TExpectation>(System.Collections.Generic.IEnumerable<TExpectation> unexpected, System.Func<AwesomeAssertions.Equivalency.EquivalencyOptions<TExpectation>, AwesomeAssertions.Equivalency.EquivalencyOptions<TExpectation>> config, [System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
         [return: System.Diagnostics.CodeAnalysis.NotNull]
@@ -742,8 +772,14 @@ namespace AwesomeAssertions.Collections
         public AwesomeAssertions.AndConstraint<TAssertions> NotContain(System.Linq.Expressions.Expression<System.Func<T, bool>> predicate, [System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
         [return: System.Diagnostics.CodeAnalysis.NotNull]
         public AwesomeAssertions.AndConstraint<TAssertions> NotContain(T unexpected, [System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
+        [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Structural equivalency is not supported when dynamic code is unavailable.")]
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Structural equivalency reflects over application types and is not safe with trimm" +
+            "ing.")]
         [return: System.Diagnostics.CodeAnalysis.NotNull]
         public AwesomeAssertions.AndConstraint<TAssertions> NotContainEquivalentOf<TExpectation>(TExpectation unexpected, [System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
+        [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Structural equivalency is not supported when dynamic code is unavailable.")]
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Structural equivalency reflects over application types and is not safe with trimm" +
+            "ing.")]
         [return: System.Diagnostics.CodeAnalysis.NotNull]
         public AwesomeAssertions.AndConstraint<TAssertions> NotContainEquivalentOf<TExpectation>(TExpectation unexpected, System.Func<AwesomeAssertions.Equivalency.EquivalencyOptions<TExpectation>, AwesomeAssertions.Equivalency.EquivalencyOptions<TExpectation>> config, [System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
         [return: System.Diagnostics.CodeAnalysis.NotNull]
@@ -804,8 +840,14 @@ namespace AwesomeAssertions.Collections
     {
         public GenericDictionaryAssertions(TCollection keyValuePairs, AwesomeAssertions.Execution.AssertionChain assertionChain) { }
         protected override string Identifier { get; }
+        [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Structural equivalency is not supported when dynamic code is unavailable.")]
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Structural equivalency reflects over application types and is not safe with trimm" +
+            "ing.")]
         [return: System.Diagnostics.CodeAnalysis.NotNull]
         public AwesomeAssertions.AndConstraint<TAssertions> BeEquivalentTo<TExpectation>(TExpectation expectation, [System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
+        [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Structural equivalency is not supported when dynamic code is unavailable.")]
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Structural equivalency reflects over application types and is not safe with trimm" +
+            "ing.")]
         [return: System.Diagnostics.CodeAnalysis.NotNull]
         public AwesomeAssertions.AndConstraint<TAssertions> BeEquivalentTo<TExpectation>(TExpectation expectation, System.Func<AwesomeAssertions.Equivalency.EquivalencyOptions<TExpectation>, AwesomeAssertions.Equivalency.EquivalencyOptions<TExpectation>> config, [System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
         [return: System.Diagnostics.CodeAnalysis.NotNull]
@@ -1963,8 +2005,14 @@ namespace AwesomeAssertions.Numeric
         protected override string Identifier { get; }
         [return: System.Diagnostics.CodeAnalysis.NotNull]
         public AwesomeAssertions.AndConstraint<TAssertions> Be(T expected, [System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
+        [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Structural equivalency is not supported when dynamic code is unavailable.")]
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Structural equivalency reflects over application types and is not safe with trimm" +
+            "ing.")]
         [return: System.Diagnostics.CodeAnalysis.NotNull]
         public AwesomeAssertions.AndConstraint<TAssertions> BeEquivalentTo<TExpectation>(TExpectation expectation, [System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
+        [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Structural equivalency is not supported when dynamic code is unavailable.")]
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Structural equivalency reflects over application types and is not safe with trimm" +
+            "ing.")]
         [return: System.Diagnostics.CodeAnalysis.NotNull]
         public AwesomeAssertions.AndConstraint<TAssertions> BeEquivalentTo<TExpectation>(TExpectation expectation, System.Func<AwesomeAssertions.Equivalency.EquivalencyOptions<TExpectation>, AwesomeAssertions.Equivalency.EquivalencyOptions<TExpectation>> config, [System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
         [return: System.Diagnostics.CodeAnalysis.NotNull]
@@ -2603,8 +2651,14 @@ namespace AwesomeAssertions.Primitives
         public AwesomeAssertions.AndConstraint<TAssertions> Be(TSubject expected, [System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
         [return: System.Diagnostics.CodeAnalysis.NotNull]
         public AwesomeAssertions.AndConstraint<TAssertions> Be(TSubject expected, System.Collections.Generic.IEqualityComparer<TSubject> comparer, [System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
+        [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Structural equivalency is not supported when dynamic code is unavailable.")]
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Structural equivalency reflects over application types and is not safe with trimm" +
+            "ing.")]
         [return: System.Diagnostics.CodeAnalysis.NotNull]
         public AwesomeAssertions.AndConstraint<TAssertions> BeEquivalentTo<TExpectation>(TExpectation expectation, [System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
+        [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Structural equivalency is not supported when dynamic code is unavailable.")]
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Structural equivalency reflects over application types and is not safe with trimm" +
+            "ing.")]
         [return: System.Diagnostics.CodeAnalysis.NotNull]
         public AwesomeAssertions.AndConstraint<TAssertions> BeEquivalentTo<TExpectation>(TExpectation expectation, System.Func<AwesomeAssertions.Equivalency.EquivalencyOptions<TExpectation>, AwesomeAssertions.Equivalency.EquivalencyOptions<TExpectation>> config, [System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
         [return: System.Diagnostics.CodeAnalysis.NotNull]
@@ -2618,8 +2672,14 @@ namespace AwesomeAssertions.Primitives
         public AwesomeAssertions.AndConstraint<TAssertions> NotBe(TSubject unexpected, [System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
         [return: System.Diagnostics.CodeAnalysis.NotNull]
         public AwesomeAssertions.AndConstraint<TAssertions> NotBe(TSubject unexpected, System.Collections.Generic.IEqualityComparer<TSubject> comparer, [System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
+        [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Structural equivalency is not supported when dynamic code is unavailable.")]
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Structural equivalency reflects over application types and is not safe with trimm" +
+            "ing.")]
         [return: System.Diagnostics.CodeAnalysis.NotNull]
         public AwesomeAssertions.AndConstraint<TAssertions> NotBeEquivalentTo<TExpectation>(TExpectation unexpected, [System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
+        [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Structural equivalency is not supported when dynamic code is unavailable.")]
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Structural equivalency reflects over application types and is not safe with trimm" +
+            "ing.")]
         [return: System.Diagnostics.CodeAnalysis.NotNull]
         public AwesomeAssertions.AndConstraint<TAssertions> NotBeEquivalentTo<TExpectation>(TExpectation unexpected, System.Func<AwesomeAssertions.Equivalency.EquivalencyOptions<TExpectation>, AwesomeAssertions.Equivalency.EquivalencyOptions<TExpectation>> config, [System.Diagnostics.CodeAnalysis.StringSyntax("CompositeFormat")] string because = "", params object[] becauseArgs) { }
     }
