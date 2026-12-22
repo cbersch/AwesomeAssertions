@@ -36,7 +36,7 @@ Tests/AwesomeAssertions.Aot.Specs/bin/Release/net11.0/linux-x64/publish/AwesomeA
   --no-ansi --progress off
 ```
 
-At source commit `763c3227`, the strict native runner passed 24/24 on .NET 10 and .NET 11 on Linux `linux-x64`. The package-consumer probe passed on Linux for both frameworks: supported paths published and ran with warnings as errors; excluded paths produced call-site IL2026/IL3050 plus IL2104 and failed fast; trimmed-JIT consumers ran while reporting trim warnings. The current-head Windows strict runs are tracked separately in the matrix below. This targeted path is for iteration only and does not replace the full managed/native framework and platform matrix required for release.
+At source commit `fda2ed84`, the strict native runner passed 24/24 on .NET 10 and .NET 11 on Linux `linux-x64`. The package-consumer probe passed on Linux for both frameworks: supported paths published and ran with warnings as errors; excluded paths produced call-site IL2026/IL3050 plus IL2104 and failed fast; trimmed-JIT consumers ran while reporting trim warnings. The current-head Windows strict runs are tracked separately in the matrix below. This targeted path is for iteration only and does not replace the full managed/native framework and platform matrix required for release.
 
 ## Feature and platform evidence
 
@@ -55,8 +55,8 @@ At source commit `763c3227`, the strict native runner passed 24/24 on .NET 10 an
 
 | Target framework | Runtime identifier | Strict AOT regression suite | Package consumer |
 | --- | --- | --- | --- |
-| .NET 10 | `linux-x64` | Passed 24/24 at source commit `763c3227` | Supported, excluded, and trimmed probes passed at source commit `763c3227` |
-| .NET 11 | `linux-x64` | Passed 24/24 at source commit `763c3227` | Supported, excluded, and trimmed probes passed at source commit `763c3227` |
+| .NET 10 | `linux-x64` | Passed 24/24 at source commit `fda2ed84` | Supported, excluded, and trimmed probes passed at source commit `fda2ed84` |
+| .NET 11 | `linux-x64` | Passed 24/24 at source commit `fda2ed84` | Supported, excluded, and trimmed probes passed at source commit `fda2ed84` |
 | .NET 10 | `win-x64` | Current-head CI result pending; earlier source commit `9cd84454` passed 24/24 | Unverified |
 | .NET 11 | `win-x64` | Current-head CI result pending; earlier source commit `9cd84454` passed 24/24 | Unverified |
 | .NET 10/11 | macOS runtime identifiers | Unverified | Unverified |
@@ -68,7 +68,7 @@ The package-consumer probe runs only on Linux. Strict Native AOT runs on operati
 
 | Test framework or adapter project | AOT evidence |
 | --- | --- |
-| xUnit v3 AOT MTP v2 runner (`AwesomeAssertions.Aot.Specs`) | Used by the strict regression project on .NET 10/11; current-head Linux tests passed. Windows current-head CI is pending. This validates the listed regression tests, not all framework integration behavior. |
+| xUnit v3 AOT MTP v2 runner (`AwesomeAssertions.Aot.Specs`) | Used by the strict regression project on .NET 10/11; current-head Linux tests passed at `fda2ed84`. Windows current-head CI is pending. This validates the listed regression tests, not all framework integration behavior. |
 | xUnit v3 MTP (`XUnit3.Specs`) and xUnit v3 core (`XUnit3Core.Specs`) | Native AOT unverified |
 | xUnit v2 VSTest (`XUnit2.Specs`) | Native AOT unverified |
 | NUnit 3 VSTest (`NUnit3.Specs`), NUnit 5 VSTest (`NUnit4.Specs`), and NUnit 5 MTP (`NUnit4.Mtp.Specs`) | Native AOT unverified |
