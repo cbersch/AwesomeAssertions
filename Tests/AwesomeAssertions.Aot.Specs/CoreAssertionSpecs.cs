@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using AwesomeAssertions;
+using AwesomeAssertions.Configuration;
 using AwesomeAssertions.Execution;
 using AwesomeAssertions.Formatting;
 using Xunit;
@@ -186,6 +187,28 @@ public class CoreAssertionSpecs
 
             Assert.IsType<FrameworkFailureException>(registeredAgainException);
             Assert.Contains("to be 2", framework.Message);
+        }
+        finally
+        {
+            AssertionEngine.ResetToDefaults();
+        }
+    }
+
+    [Fact]
+    public void Global_test_framework_setting_is_applied_and_reset()
+    {
+        try
+        {
+            AssertionEngine.Configuration.TestFramework = TestFramework.NUnit;
+
+            var configuredException = Record.Exception(() => 1.Should().Be(2));
+            Assert.IsType<InvalidOperationException>(configuredException);
+            Assert.Contains("configured to use the test framework 'NUnit'", configuredException.Message);
+
+            AssertionEngine.ResetToDefaults();
+
+            var resetException = Record.Exception(() => 1.Should().Be(2));
+            Assert.IsType<AssertionFailedException>(resetException);
         }
         finally
         {
