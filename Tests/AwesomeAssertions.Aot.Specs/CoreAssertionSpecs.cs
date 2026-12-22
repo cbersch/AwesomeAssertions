@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using AwesomeAssertions;
 using AwesomeAssertions.Configuration;
+using AwesomeAssertions.Equivalency;
 using AwesomeAssertions.Execution;
 using AwesomeAssertions.Formatting;
 using Xunit;
@@ -210,16 +211,35 @@ public class CoreAssertionSpecs
     {
         try
         {
+            var explicitlyRegisteredFramework = new RecordingTestFramework();
+            AssertionEngine.TestFramework = explicitlyRegisteredFramework;
             AssertionEngine.Configuration.TestFramework = TestFramework.NUnit;
 
             var configuredException = Record.Exception(() => 1.Should().Be(2));
             Assert.IsType<InvalidOperationException>(configuredException);
             Assert.Contains("configured to use the test framework 'NUnit'", configuredException.Message);
+            Assert.Null(explicitlyRegisteredFramework.Message);
 
             AssertionEngine.ResetToDefaults();
 
             var resetException = Record.Exception(() => 1.Should().Be(2));
             Assert.IsType<AssertionFailedException>(resetException);
+        }
+        finally
+        {
+            AssertionEngine.ResetToDefaults();
+        }
+    }
+
+    [Fact]
+    public void Unused_global_equivalency_configuration_does_not_affect_core_assertions()
+    {
+        try
+        {
+            AssertionEngine.Configuration.Equivalency.Modify(options => options.WithoutStrictOrdering());
+
+            42.Should().Be(42);
+            "value".Should().Be("value");
         }
         finally
         {
