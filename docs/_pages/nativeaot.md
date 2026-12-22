@@ -36,7 +36,7 @@ Tests/AwesomeAssertions.Aot.Specs/bin/Release/net11.0/linux-x64/publish/AwesomeA
   --no-ansi --progress off
 ```
 
-At commit `368f05c7`, the managed filter ran 210 tests with zero failures; the strict native runner passed 22/22. This targeted path is for iteration only and does not replace the full managed/native framework and platform matrix required for release.
+At PR head `9cd84454`, the strict native runner passed 24/24 on both .NET 10 and .NET 11 on Linux `linux-x64` and Windows `win-x64`. The packaged-consumer probes also passed on Linux for both frameworks: supported paths published and ran with warnings as errors, excluded paths produced IL2104 and failed fast, and trimmed-JIT consumers ran while reporting trim warnings. This targeted path is for iteration only and does not replace the full managed/native framework and platform matrix required for release.
 
 ## Feature and platform evidence
 
@@ -52,10 +52,10 @@ At commit `368f05c7`, the managed filter ran 210 tests with zero failures; the s
 
 | Consumer target | Strict AOT regression specs | Packaged consumer probe |
 | --- | --- | --- |
-| .NET 10 `linux-x64` | Strict suite passed 24/24 locally at commit `7e0bcd2a` | Strict supported-path publish/run and excluded-path diagnostics/fail-fast passed at commit `d329779e` |
-| .NET 11 `linux-x64` | Strict suite passed 24/24 locally at commit `7e0bcd2a` | Strict supported-path publish/run and excluded-path diagnostics/fail-fast passed at commit `d329779e` |
-| .NET 10/11 `win-x64` | CI passed both target frameworks at commit `dc2d6407` | Not run |
-| .NET 10/11 macOS | Native AOT not run; managed unit tests passed at commit `dc2d6407` | Not run |
+| .NET 10 `linux-x64` | Strict suite passed 24/24 locally at PR head `9cd84454` | Packaged supported, excluded, and trimmed consumer probes passed at PR head `9cd84454` |
+| .NET 11 `linux-x64` | Strict suite passed 24/24 locally at PR head `9cd84454` | Packaged supported, excluded, and trimmed consumer probes passed at PR head `9cd84454` |
+| .NET 10/11 `win-x64` | CI passed both strict suites 24/24 at PR head `9cd84454` | Not run |
+| .NET 10/11 macOS | Native AOT not run; managed unit tests passed at `dc2d6407`; latest jobs were cancelled | Not run |
 | .NET 8 | Not included in the regression project's target frameworks | Not run |
 
 The regression project is run on Windows `win-x64` in CI and has been run locally on Linux `linux-x64`. The package-consumer probe is Linux-only. Managed tests on other operating systems and other assertion families do not establish Native AOT compatibility for those combinations. The evidence above is a focused matrix, not a guarantee for all APIs, frameworks, operating systems, or runtime identifiers.
@@ -71,6 +71,8 @@ The same packaged consumer published and ran its tested primitive, collection, f
 The package-consumer probe is reproducible from the repository root with `bash Tests/AwesomeAssertions.Aot.PackageConsumer/RunPackageConsumerTests.sh`. Its supported consumer passed strict publish/run on .NET 10 and .NET 11; its excluded consumer reported IL2104, failed the strict publish as expected, and then confirmed both equivalency and event calls fail fast in a non-strict native run. The fixture uses the locally packed NuGet package rather than a project reference.
 
 The same script also publishes and runs a trimmed-JIT `PackageReference` consumer on .NET 10 and .NET 11 with `TrimMode=link`. Both publishes report IL2026 and IL2070 from reflection-based Awesome Assertions and dependency code; IL2072 and IL2075 were also observed. The script checks that IL2026 and IL2070 remain visible and can retain the excluded strict-AOT and trimmed-JIT publish logs when `AOT_PROBE_ARTIFACTS_DIR` is set. The fact that this focused executable runs does not establish trimmed-JIT support. Do not suppress these diagnostics as a substitute for establishing trim safety.
+
+At PR head `9cd84454`, the hosted Windows build and CodeQL checks passed, and the Ubuntu unit-test job passed. The macOS unit-test job was cancelled. Coveralls uploaded successfully but its status reported 97.781% coverage, down 0.1%, so the repository status remains failing pending investigation; this is not evidence that the AOT tests failed.
 
 ## Publishing an application
 
