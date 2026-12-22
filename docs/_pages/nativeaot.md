@@ -9,7 +9,7 @@ sidebar:
 
 ## Current validation boundary
 
-The repository includes a strict Native AOT regression project for .NET 10 and .NET 11. It validates a focused set of primitive and collection assertions, assertion scopes, assertion failures, exception assertions, and explicitly registered formatters. These tests are evidence for those paths, not a guarantee that every Awesome Assertions API or overload is Native AOT compatible.
+The repository includes a strict Native AOT regression project targeting .NET 10 and .NET 11. Its tests validate a focused set of primitive and collection assertions, assertion scopes and failures, exception assertions, explicit test-framework registration, and explicitly registered formatters. These tests are evidence for those paths only, not a guarantee that every Awesome Assertions API or overload is Native AOT compatible.
 
 ## Fast inner loop
 
@@ -36,35 +36,50 @@ Tests/AwesomeAssertions.Aot.Specs/bin/Release/net11.0/linux-x64/publish/AwesomeA
   --no-ansi --progress off
 ```
 
-At PR head `9cd84454`, the strict native runner passed 24/24 on both .NET 10 and .NET 11 on Linux `linux-x64` and Windows `win-x64`. The packaged-consumer probes also passed on Linux for both frameworks: supported paths published and ran with warnings as errors, excluded paths produced IL2104 and failed fast, and trimmed-JIT consumers ran while reporting trim warnings. This targeted path is for iteration only and does not replace the full managed/native framework and platform matrix required for release.
+At source commit `763c3227`, the strict native runner passed 24/24 on .NET 10 and .NET 11 on Linux `linux-x64`. The package-consumer probe passed on Linux for both frameworks: supported paths published and ran with warnings as errors; excluded paths produced call-site IL2026/IL3050 plus IL2104 and failed fast; trimmed-JIT consumers ran while reporting trim warnings. The current-head Windows strict runs are tracked separately in the matrix below. This targeted path is for iteration only and does not replace the full managed/native framework and platform matrix required for release.
 
 ## Feature and platform evidence
 
-| Area | Evidence | Boundary |
+| Feature family | Tested behavior | Native AOT status and boundary |
 | --- | --- | --- |
-| Primitive, string, numeric, nullable-boolean, and dictionary assertions | Primitive pass/failure paths; passing string, numeric, nullable-boolean, and dictionary paths | Representative cases only; not every assertion or overload |
-| Collections and assertion scopes | Basic collection/dictionary assertions, scope aggregation, nested formatter inheritance and isolation | Representative cases only |
-| Exceptions | Synchronous and asynchronous expected/missing-exception paths | Other exception APIs are not implied |
-| Formatting | Explicit scope/global formatters and a `ToString()` fallback | Automatic `[ValueFormatter]` discovery and predicate formatting are not included |
-| Test framework | Explicit `ITestFramework` registration, reset, and re-registration; the AOT test runner uses xUnit v3 | Does not validate automatic discovery or each test-framework adapter |
-| Global configuration | Unused global equivalency configuration does not disrupt tested core assertions | Does not validate equivalency assertions |
-| Structural equivalency and event monitoring | Package consumer confirms both fail fast when dynamic code is unavailable | Excluded from Native AOT support |
+| Primitive, string, numeric, nullable-boolean, and dictionary assertions | Representative pass and failure cases; dictionary key/value lookup | Tested examples only; all other methods and overloads are unverified |
+| Collections and assertion scopes | `Contain`, `HaveCount`, scope aggregation, nested formatter inheritance and isolation | Tested examples only; all other methods and overloads are unverified |
+| Exceptions | Synchronous and asynchronous expected/missing-exception paths | Tested examples only; other exception APIs are unverified |
+| Formatting | Explicit scope/global formatters and a `ToString()` fallback | Automatic `[ValueFormatter]` discovery and predicate formatting are unverified and outside the validated slice |
+| Test-framework integration | Explicit `ITestFramework` registration, reset, and re-registration | Tested in the xUnit v3 AOT runner; automatic framework discovery and other adapters are unverified |
+| Global configuration | Unused global equivalency configuration does not disrupt core assertions | Does not validate equivalency assertions; equivalency behavior is excluded below |
+| Structural equivalency | Package consumer calls all 18 public overloads across object, collection, dictionary, and comparable assertion families | Excluded; emits IL2026 and IL3050 at consumer call sites and fails fast when dynamic code is unavailable |
+| Event monitoring | Package consumer calls both `Monitor` overloads | Excluded; emits IL2026 and IL3050 at consumer call sites and fails fast when dynamic code is unavailable |
+| Caller identification | Not covered by the strict AOT regression suite | AOT caller names may be generic or reduced; unverified |
+| Every other unlisted API, overload, formatter, or option | No exhaustive API-wide test exists | Unverified |
 
-| Consumer target | Strict AOT regression specs | Packaged consumer probe |
-| --- | --- | --- |
-| .NET 10 `linux-x64` | Strict suite passed 24/24 locally at PR head `9cd84454` | Packaged supported, excluded, and trimmed consumer probes passed at PR head `9cd84454` |
-| .NET 11 `linux-x64` | Strict suite passed 24/24 locally at PR head `9cd84454` | Packaged supported, excluded, and trimmed consumer probes passed at PR head `9cd84454` |
-| .NET 10/11 `win-x64` | CI passed both strict suites 24/24 at PR head `9cd84454` | Not run |
-| .NET 10/11 macOS | Native AOT not run; managed unit tests passed at `dc2d6407`; latest jobs were cancelled | Not run |
-| .NET 8 | Not included in the regression project's target frameworks | Not run |
+| Target framework | Runtime identifier | Strict AOT regression suite | Package consumer |
+| --- | --- | --- | --- |
+| .NET 10 | `linux-x64` | Passed 24/24 at source commit `763c3227` | Supported, excluded, and trimmed probes passed at source commit `763c3227` |
+| .NET 11 | `linux-x64` | Passed 24/24 at source commit `763c3227` | Supported, excluded, and trimmed probes passed at source commit `763c3227` |
+| .NET 10 | `win-x64` | Current-head CI result pending; earlier source commit `9cd84454` passed 24/24 | Unverified |
+| .NET 11 | `win-x64` | Current-head CI result pending; earlier source commit `9cd84454` passed 24/24 | Unverified |
+| .NET 10/11 | macOS runtime identifiers | Unverified | Unverified |
+| .NET 8 | Any runtime identifier | Unverified; not a target of the AOT regression project | Unverified |
+| Other .NET versions or runtime identifiers | Any | Unverified | Unverified |
 
-The regression project is run on Windows `win-x64` in CI and has been run locally on Linux `linux-x64`. The package-consumer probe is Linux-only. Managed tests on other operating systems and other assertion families do not establish Native AOT compatibility for those combinations. The evidence above is a focused matrix, not a guarantee for all APIs, frameworks, operating systems, or runtime identifiers.
+The package-consumer probe runs only on Linux. Strict Native AOT runs on operating systems other than the listed Linux and Windows targets, all macOS targets, and every other runtime identifier are unverified. Managed tests on another operating system or target framework are not evidence of Native AOT compatibility.
 
-Structural equivalency and event assertions are outside the initial Native AOT scope. Trimmed JIT applications are also not covered by this validation.
+| Test framework or adapter project | AOT evidence |
+| --- | --- |
+| xUnit v3 AOT MTP v2 runner (`AwesomeAssertions.Aot.Specs`) | Used by the strict regression project on .NET 10/11; current-head Linux tests passed. Windows current-head CI is pending. This validates the listed regression tests, not all framework integration behavior. |
+| xUnit v3 MTP (`XUnit3.Specs`) and xUnit v3 core (`XUnit3Core.Specs`) | Native AOT unverified |
+| xUnit v2 VSTest (`XUnit2.Specs`) | Native AOT unverified |
+| NUnit 3 VSTest (`NUnit3.Specs`), NUnit 5 VSTest (`NUnit4.Specs`), and NUnit 5 MTP (`NUnit4.Mtp.Specs`) | Native AOT unverified |
+| MSTest v2 VSTest (`MSTestV2.Specs`), MSTest v4 VSTest (`MSTestV4.Specs`), and MSTest v4 MTP (`MSTestV4.Mtp.Specs`) | Native AOT unverified |
+| Machine.Specifications VSTest (`MSpec.Specs`) | Native AOT unverified |
+| TUnit (`TUnit.Specs`) | Native AOT unverified |
+
+The framework projects above target managed test frameworks; their managed test coverage does not imply AOT support. Only the xUnit v3 AOT MTP v2 runner is used by the AOT regression project.
 
 ## Analyzer warning boundaries
 
-The current equivalency and event entry points do not carry `RequiresUnreferencedCode` or `RequiresDynamicCode` annotations, so consumers are not guaranteed a warning directly at those call sites. In a .NET 10 `PackageReference` consumer on `linux-x64` without explicit metadata roots, including structural equivalency or `Monitor` produced IL2070 diagnostics in reflection-based library code; a strict publish failed with IL2104. If warnings are allowed, these excluded paths fail fast at runtime with `PlatformNotSupportedException` because dynamic code is unavailable. Do not treat a publish without warnings-as-errors as evidence that they work.
+All public structural-equivalency entry points and both event-monitoring `Monitor` overloads carry `RequiresUnreferencedCode` and `RequiresDynamicCode`. A strict .NET 10 and .NET 11 `PackageReference` consumer reports IL2026 and IL3050 at all 20 consumer call sites, plus aggregate IL2104/IL3053 diagnostics. The probe checks for at least 20 call-site diagnostics of each code per target framework. If warnings are allowed, these excluded paths fail fast at runtime with `PlatformNotSupportedException` because dynamic code is unavailable. Do not treat a publish without warnings-as-errors as evidence that they work.
 
 The same packaged consumer published and ran its tested primitive, collection, failure, global equivalency configuration, and explicitly registered formatter paths on .NET 10 and .NET 11 with both `IlcTreatWarningsAsErrors=true` and `TreatWarningsAsErrors=true`. This is focused evidence for those paths on `linux-x64`, not a guarantee for other APIs or platforms.
 
