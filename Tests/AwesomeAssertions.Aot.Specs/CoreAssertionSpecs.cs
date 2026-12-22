@@ -95,6 +95,17 @@ public class CoreAssertionSpecs
     }
 
     [Fact]
+    public void Failing_assertion_uses_ToString_for_an_unhandled_object()
+    {
+        var exception = Record.Exception(() =>
+            new FallbackSubject("actual-value").Should().Be(new FallbackSubject("expected-value")));
+
+        var assertionException = Assert.IsType<AssertionFailedException>(exception);
+        Assert.Contains("actual-value", assertionException.Message);
+        Assert.Contains("expected-value", assertionException.Message);
+    }
+
+    [Fact]
     public void Expected_exception_can_be_asserted_and_retrieved()
     {
         Action action = () => throw new InvalidOperationException("expected");
@@ -257,6 +268,11 @@ public class CoreAssertionSpecs
     private sealed class Subject(string value)
     {
         public string Value { get; } = value;
+    }
+
+    private sealed class FallbackSubject(string value)
+    {
+        public override string ToString() => value;
     }
 
     private sealed class SubjectFormatter(string prefix) : IValueFormatter
